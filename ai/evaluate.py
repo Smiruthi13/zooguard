@@ -24,7 +24,8 @@ from sim.types import Command, DroneStatus
 from .estimator import EstimatorConfig, LocationEstimator
 
 DEV_SEEDS = tuple(range(1000, 1020))    # for tuning: look at these as often as you like
-TEST_SEEDS = tuple(range(2000, 2040))   # for the final report only
+TEST_SEEDS = tuple(range(5000, 5040))   # for the final report only
+# (2000-2039 were used to report an earlier version of the filter, so they are retired)
 
 HOURS = 6
 SAMPLE_EVERY_S = 300

@@ -104,6 +104,7 @@ class LocationEstimator:
 
         self.last_seen = (None, None, None)
         self.reasons = deque(maxlen=20)
+        self.direct = []                    # (time, source) of believable camera and drone sightings
         self._cleared = 0.0                 # probability cleared by empty searches lately
         self._cleared_since = 0.0
         self.now = 0.0                      # newest step received
@@ -278,6 +279,8 @@ class LocationEstimator:
 
         if not explain:                     # only replaying: already explained
             return
+        if belief >= 0.5 and obs.kind in ("thermal", "camera"):
+            self.direct.append((obs.t_seen, obs.source))
         if belief >= 0.5:
             newest = self.last_seen[0]
             if newest is None or obs.t_seen >= newest:
@@ -361,6 +364,30 @@ class LocationEstimator:
         mask = np.zeros(flat.size, bool)
         mask[order[:count]] = True
         return mask.reshape(self.world.terrain.shape)
+
+    def sightings_since(self, t):
+        """Believable direct sightings (drone or camera trap) newer than time t."""
+        return [s for s in self.direct if s[0] > t]
+
+    def look_ahead(self, minutes, n, rng):
+        """Where the tiger may be later: for each entry in `minutes` (rising),
+        a group of n equally likely dots.
+
+        Works on a copy with the caller's own random numbers, so peeking into
+        the future never changes the filter itself.
+        """
+        picks = (rng.random() + np.arange(n)) / n
+        index = np.minimum(np.searchsorted(np.cumsum(self.w), picks), len(self.w) - 1)
+        dots = self.dots.copy()
+        dots.keep(index)
+        out, at = [], 0.0
+        for goal in minutes:
+            while at < goal:
+                step = min(2.0, goal - at)      # two-minute steps are close enough here
+                at += step
+                self.motion.step(dots, 60 * step, self._hour(self.t + 60 * at), rng)
+            out.append(dots.copy())
+        return out
 
     def estimate(self) -> Estimate:
         # Weighted "middle" point: the spot with the smallest average distance to the dots.

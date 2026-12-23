@@ -207,10 +207,10 @@ class ReplayRecorder:
             "truth": copy.deepcopy(truth),
         }
 
-    def save(self, path):
-        """Write the replay as UTF-8 JSON. Creates parent folders if needed."""
+    def save(self, path, extra=None):
+        """Write the replay as UTF-8 JSON, plus any `extra` top-level parts."""
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         # allow_nan=False makes a NaN or infinity an error, not an invalid file.
-        text = json.dumps(self.to_dict(), separators=(",", ":"), allow_nan=False)
+        text = json.dumps({**self.to_dict(), **(extra or {})}, separators=(",", ":"), allow_nan=False)
         path.write_text(text, encoding="utf-8")

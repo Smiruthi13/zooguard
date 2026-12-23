@@ -17,7 +17,8 @@ WALK_MINUTES = {True: 150.0, False: 75.0}      # typical walk, by night / by day
 SHY_M = 400.0
 GAP_CHANCE = 0.25           # chance of taking a fence gap when it comes to one
 HIDDEN_MINUTES = 15.0       # typical time between slipping in and out of thick cover
-HIDDEN_SHARE = 0.45         # share of time well hidden, under full canopy
+HIDDEN_RESTING = 0.75       # share of time well hidden under full canopy, lying down
+HIDDEN_WALKING = 0.35       # the same, on the move
 
 # How readily a dot steps onto each kind of ground.
 LIKING = np.zeros(len(Terrain))
@@ -101,4 +102,4 @@ class MotionModel:
         # slip in and out of thick cover
         canopy = w.canopy[self.cells(dots.x, dots.y)]
         redraw = rng.random(n) < 1 - np.exp(-minutes / HIDDEN_MINUTES)
-        dots.hidden = np.where(redraw, rng.random(n) < HIDDEN_SHARE * canopy, dots.hidden) & (canopy > 0.3)
+        dots.hidden = np.where(redraw, rng.random(n) < np.where(dots.moving, HIDDEN_WALKING, HIDDEN_RESTING) * canopy, dots.hidden) & (canopy > 0.3)
