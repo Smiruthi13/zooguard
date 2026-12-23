@@ -5,7 +5,7 @@ Hackathon demo: a simulated swarm of 5 drones searching for one escaped tiger.
 
 ## Status
 - [x] Simulator (`sim/`)
-- [ ] Location estimator (particle filter)
+- [x] Location estimator (particle filter, `ai/`): [results](docs/results/location-estimator.md)
 - [ ] Swarm task allocator
 - [ ] Movement predictor
 - [ ] Dashboard (frontend only)
